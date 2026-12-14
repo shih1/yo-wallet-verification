@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Check,
   ChevronDown,
-  ChevronUp,
   Globe,
   Link2,
   Loader2,
@@ -147,7 +146,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>(initial.tab);
   const [input, setInput] = useState(initial.input);
   const [kwargs, setKwargs] = useState<CheckKwargs>(initial.kwargs);
-  const [showContext, setShowContext] = useState(
+  const [contextPinned, setContextPinned] = useState(
     Boolean(
       initial.kwargs.claimed !== 'any' ||
         initial.kwargs.reason !== 'unspecified' ||
@@ -157,6 +156,25 @@ export function App() {
         initial.kwargs.compareTo,
     ),
   );
+  const [contextHovered, setContextHovered] = useState(false);
+  const [contextFocused, setContextFocused] = useState(false);
+  const hoverCloseTimer = useRef<number | null>(null);
+  const showContext = contextPinned || contextHovered || contextFocused;
+
+  const openContextHover = () => {
+    if (hoverCloseTimer.current) {
+      window.clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
+    }
+    setContextHovered(true);
+  };
+
+  const scheduleCloseContextHover = () => {
+    if (hoverCloseTimer.current) window.clearTimeout(hoverCloseTimer.current);
+    hoverCloseTimer.current = window.setTimeout(() => {
+      setContextHovered(false);
+    }, 180);
+  };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [walletResult, setWalletResult] = useState<CheckResult | null>(null);
@@ -421,123 +439,176 @@ export function App() {
                 </button>
               </div>
 
-              {/* Subtle Controls Row Under Search Bar */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#7F9BB8]">
-                {activeTab === 'scam' ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowContext((v) => !v)}
-                    className="inline-flex items-center gap-1 font-medium text-[#8DBCE6] transition hover:text-white"
-                  >
-                    {showContext ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                    {showContext ? 'Hide extra context' : 'Add context (who asked, why, phone/Meet, compare address)'}
-                  </button>
-                ) : (
-                  <span>100% browser-side lookup — zero login, zero logging.</span>
-                )}
+              {/* Hover-to-open animated Context Zone (keeps HIBP hero super clean by default) */}
+              {activeTab === 'scam' ? (
+                <div
+                  onMouseEnter={openContextHover}
+                  onMouseLeave={scheduleCloseContextHover}
+                  onFocus={() => setContextFocused(true)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setContextFocused(false);
+                    }
+                  }}
+                >
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#7F9BB8]">
+                    <button
+                      type="button"
+                      onClick={() => setContextPinned((v) => !v)}
+                      className="inline-flex items-center gap-1.5 font-medium text-[#8DBCE6] transition hover:text-white"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                          showContext ? 'rotate-180 text-[#52B2F2]' : ''
+                        }`}
+                      />
+                      <span>
+                        Add context{' '}
+                        <span className="text-[#6884A3]">
+                          (hover to open · who asked, why, phone/Meet, compare address)
+                        </span>
+                      </span>
+                    </button>
 
-                {hasAnyResult && (
-                  <button
-                    type="button"
-                    onClick={handleCopyShareLink}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#223955] bg-[#101C2E] px-2.5 py-1 text-xs text-[#C7DDF4] transition hover:border-[#3A9BDC] hover:text-white"
-                  >
-                    {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5" />}
-                    {copiedLink ? 'Link copied' : 'Copy share link'}
-                  </button>
-                )}
-              </div>
-
-              {/* Collapsible Context Panel (keeps HIBP hero super clean by default) */}
-              {activeTab === 'scam' && showContext && (
-                <div className="mt-3 space-y-3 rounded-xl border border-[#1E334D] bg-[#0F1B2B]/90 p-4 text-left">
-                  <div>
-                    <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#85A2C0] uppercase">
-                      Who is asking?
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {CLAIMED_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => updateKwarg('claimed', opt.value)}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                            kwargs.claimed === opt.value
-                              ? 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
-                              : 'border-[#223854] bg-[#0B1421] text-[#9EB7D1] hover:border-[#3A9BDC]/60'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#85A2C0] uppercase">
-                      Why?
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {REASON_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => updateKwarg('reason', opt.value)}
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                            kwargs.reason === opt.value
-                              ? opt.value === 'support_vault' || opt.value === 'recovery_fee'
-                                ? 'border-red-400 bg-red-500/20 text-red-200'
-                                : 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
-                              : 'border-[#223854] bg-[#0B1421] text-[#9EB7D1] hover:border-[#3A9BDC]/60'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#85A2C0]">How did they reach you?</label>
-                      <select
-                        value={kwargs.contactChannel}
-                        onChange={(e) => updateKwarg('contactChannel', e.target.value as ContactChannel)}
-                        className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 text-xs text-white focus:border-[#52B2F2] focus:outline-none"
+                    {hasAnyResult && (
+                      <button
+                        type="button"
+                        onClick={handleCopyShareLink}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#223955] bg-[#101C2E] px-2.5 py-1 text-xs text-[#C7DDF4] transition hover:border-[#3A9BDC] hover:text-white"
                       >
-                        {CHANNEL_OPTIONS.map((c) => (
-                          <option key={c.value} value={c.value}>
-                            {c.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] text-[#85A2C0]">Amount (USD)</label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={kwargs.amountUsd ?? ''}
-                        onChange={(e) =>
-                          updateKwarg('amountUsd', e.target.value ? Number(e.target.value) : undefined)
-                        }
-                        placeholder="e.g. 5000"
-                        className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="mb-1 block text-[11px] text-[#85A2C0]">
-                        Compare to a saved address (catches fake lookalikes)
-                      </label>
-                      <input
-                        type="text"
-                        value={kwargs.compareTo ?? ''}
-                        onChange={(e) => setKwargs((prev) => ({ ...prev, compareTo: e.target.value }))}
-                        placeholder="Optional address you meant to send to"
-                        className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 font-mono text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
-                      />
+                        {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5" />}
+                        {copiedLink ? 'Link copied' : 'Copy share link'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Animated Grid Accordion Drawer */}
+                  <div
+                    className={`grid transition-all duration-300 ease-out ${
+                      showContext
+                        ? 'mt-3 grid-rows-[1fr] opacity-100 translate-y-0'
+                        : 'mt-0 grid-rows-[0fr] opacity-0 -translate-y-1 pointer-events-none'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="space-y-3 rounded-xl border border-[#1E334D] bg-[#0F1B2B]/95 p-4 text-left shadow-xl">
+                        <div>
+                          <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#85A2C0] uppercase">
+                            Who is asking?
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {CLAIMED_OPTIONS.map((opt) => (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                  setContextPinned(true);
+                                  updateKwarg('claimed', opt.value);
+                                }}
+                                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                                  kwargs.claimed === opt.value
+                                    ? 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
+                                    : 'border-[#223854] bg-[#0B1421] text-[#9EB7D1] hover:border-[#3A9BDC]/60'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#85A2C0] uppercase">
+                            Why?
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {REASON_OPTIONS.map((opt) => (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => {
+                                  setContextPinned(true);
+                                  updateKwarg('reason', opt.value);
+                                }}
+                                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                                  kwargs.reason === opt.value
+                                    ? opt.value === 'support_vault' || opt.value === 'recovery_fee'
+                                      ? 'border-red-400 bg-red-500/20 text-red-200'
+                                      : 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
+                                    : 'border-[#223854] bg-[#0B1421] text-[#9EB7D1] hover:border-[#3A9BDC]/60'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] text-[#85A2C0]">How did they reach you?</label>
+                            <select
+                              value={kwargs.contactChannel}
+                              onChange={(e) => {
+                                setContextPinned(true);
+                                updateKwarg('contactChannel', e.target.value as ContactChannel);
+                              }}
+                              className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 text-xs text-white focus:border-[#52B2F2] focus:outline-none"
+                            >
+                              {CHANNEL_OPTIONS.map((c) => (
+                                <option key={c.value} value={c.value}>
+                                  {c.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[11px] text-[#85A2C0]">Amount (USD)</label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={kwargs.amountUsd ?? ''}
+                              onChange={(e) => {
+                                setContextPinned(true);
+                                updateKwarg('amountUsd', e.target.value ? Number(e.target.value) : undefined);
+                              }}
+                              placeholder="e.g. 5000"
+                              className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 block text-[11px] text-[#85A2C0]">
+                              Compare to a saved address (catches fake lookalikes)
+                            </label>
+                            <input
+                              type="text"
+                              value={kwargs.compareTo ?? ''}
+                              onChange={(e) => {
+                                setContextPinned(true);
+                                setKwargs((prev) => ({ ...prev, compareTo: e.target.value }));
+                              }}
+                              placeholder="Optional address you meant to send to"
+                              className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 font-mono text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
+                </div>
+              ) : (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#7F9BB8]">
+                  <span>100% browser-side lookup — zero login, zero logging.</span>
+                  {hasAnyResult && (
+                    <button
+                      type="button"
+                      onClick={handleCopyShareLink}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#223955] bg-[#101C2E] px-2.5 py-1 text-xs text-[#C7DDF4] transition hover:border-[#3A9BDC] hover:text-white"
+                    >
+                      {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5" />}
+                      {copiedLink ? 'Link copied' : 'Copy share link'}
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -567,7 +638,7 @@ export function App() {
                             const nextKwargs: CheckKwargs = { ...DEFAULT_KWARGS, ...(demo.kwargs ?? {}) };
                             setInput(demo.input);
                             setKwargs(nextKwargs);
-                            setShowContext(Boolean(demo.kwargs?.situation || demo.kwargs?.claimed));
+                            setContextPinned(Boolean(demo.kwargs?.situation || demo.kwargs?.claimed));
                             void executeCheck(demo.input, nextKwargs, 'scam');
                           }}
                           className="rounded-full border border-[#1E334D] bg-[#0F1B2B] px-3 py-1 text-[#A7C2DD] transition hover:border-[#52B2F2]/60 hover:text-white"
