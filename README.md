@@ -3,7 +3,7 @@
 > **Have I Been Pwned** is past tense. **Am I Being Pwned?** is present tense — right now, before you send money or hand over your account.
 
 **Live:** https://shih1.github.io/yo-wallet-verification/
-**Philosophy:** Read [ETHOS.md](./ETHOS.md)
+**Philosophy:** [ETHOS.md](./ETHOS.md) · **Next Steps & Data Plan:** [ROADMAP.md](./ROADMAP.md)
 
 ## Two Modes
 
