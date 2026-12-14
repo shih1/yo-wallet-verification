@@ -275,8 +275,8 @@ export function App() {
             }}
             className="flex items-center gap-2.5 text-left transition hover:opacity-90"
           >
-            <span className="rounded-lg border border-[#3A9BDC]/40 bg-[#3A9BDC]/15 px-2 py-0.5 font-mono text-sm font-bold text-[#6BC1FA]">
-              &apos;;--
+            <span className="rounded-lg border border-[#3A9BDC]/40 bg-[#3A9BDC]/15 px-2.5 py-0.5 font-mono text-sm font-bold tracking-wider text-[#6BC1FA]">
+              *_*
             </span>
             <span className="text-base font-extrabold italic tracking-tight text-white">
               am i being pwned?
@@ -691,7 +691,7 @@ export function App() {
       <footer className="border-t border-[#1A2D45] bg-[#091019] py-6 text-center text-xs text-[#6B87A5]">
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 sm:flex-row">
           <div className="flex items-center gap-2">
-            <span className="font-mono font-bold text-[#52B2F2]">&apos;;--</span>
+            <span className="font-mono font-bold text-[#52B2F2]">*_*</span>
             <span className="font-bold italic text-[#C7DDF4]">am i being pwned?</span>
           </div>
           <div>Open-source · Browser-only · Never connect a wallet or share a 2FA code.</div>
