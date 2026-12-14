@@ -65,9 +65,9 @@ export function detectAddress(input: string): DetectedAddress | null {
       normalized: trimmed,
       chain: 'BTC',
       format: 'BTC_P2PKH_LEGACY',
-      formatLabel: 'Bitcoin — Legacy (1...)',
+      formatLabel: 'Bitcoin (1...)',
       formatNote:
-        'Oldest 2009 Bitcoin format. Modern exchanges like Coinbase typically default to newer bc1q/3... formats for fresh addresses.',
+        'Older Bitcoin address style (modern exchanges usually generate bc1q... addresses).',
       isLegacyFormat: true,
     };
   }
@@ -114,8 +114,8 @@ export function detectAddress(input: string): DetectedAddress | null {
       normalized: trimmed,
       chain: 'LTC',
       format: 'LTC_LEGACY',
-      formatLabel: 'Litecoin — Legacy (L...)',
-      formatNote: 'Older Litecoin legacy address format.',
+      formatLabel: 'Litecoin (L...)',
+      formatNote: 'Older Litecoin address style.',
       isLegacyFormat: true,
     };
   }

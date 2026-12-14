@@ -26,8 +26,8 @@ function walletAgeReason(result: CheckResult): string | null {
       days === 0 ? 'today' : days < 30 ? `${days} day${days === 1 ? '' : 's'} old` : days < 365 ? `${Math.floor(days / 30)} mo old` : `${(days / 365).toFixed(1)} yrs old`;
     const drained = result.onChain.balanceNative < 0.0001 && result.onChain.txCount <= 10;
     return drained
-      ? `Throwaway burner wallet: ${ageLabel} (first seen ${dateStr}), drained to 0.`
-      : `Wallet age: ${ageLabel} (first seen ${dateStr}, ${result.onChain.txCount} tx${result.onChain.txCount === 1 ? '' : 's'}).`;
+      ? `Likely made ${ageLabel} (first used ${dateStr}) and drained to 0.`
+      : `Likely made ${ageLabel} (first used ${dateStr}, ${result.onChain.txCount} tx${result.onChain.txCount === 1 ? '' : 's'}).`;
   }
   return null;
 }
@@ -89,9 +89,6 @@ function shortReasons(result: CheckResult): string[] {
 
     if (ageNote) {
       out.push(ageNote);
-    }
-    if (result.detected.isLegacyFormat) {
-      out.push('Uses an older legacy address format (modern exchanges usually use newer formats).');
     }
   } else if (ageNote && out.length < 4) {
     out.push(ageNote);
@@ -207,18 +204,15 @@ export function ScamVerdictCard({ result, onViewFullData }: Props) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-xs opacity-90">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-black/25 px-2 py-0.5 font-mono">{result.detected.chain}</span>
-          {result.detected.isLegacyFormat && (
-            <span className="rounded-md bg-black/25 px-2 py-0.5">Legacy format</span>
-          )}
           {result.onChain.status === 'ok' && (
             <>
               <span className="rounded-md bg-black/25 px-2 py-0.5">
                 {result.onChain.isBrandNew
-                  ? 'Brand-new (0 txs)'
+                  ? 'Brand-new (never used)'
                   : result.onChain.txCount > (result.onChain.chain === 'ETH' ? 50 : 25)
-                    ? 'Established wallet'
+                    ? 'Old / established wallet'
                     : result.onChain.firstSeenUnix
-                      ? `First seen ${Math.max(1, Math.floor((Date.now() / 1000 - result.onChain.firstSeenUnix) / 86400))}d ago`
+                      ? `Likely made ${new Date(result.onChain.firstSeenUnix * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
                       : 'Active wallet'}
               </span>
               <span className="rounded-md bg-black/25 px-2 py-0.5">

@@ -278,20 +278,20 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
             </div>
           </div>
 
-          {/* Wallet Age & First Seen */}
+          {/* Wallet Age & Likely Made */}
           <div className="rounded-2xl border border-[#1D314A] bg-[#0F1B2B]/85 p-4">
             <div className="flex items-center justify-between text-xs font-medium text-[#85A2C0]">
-              <span>Wallet Age</span>
+              <span>Likely Made</span>
               <Clock className="h-4 w-4 text-[#52B2F2]" />
             </div>
             {onChain.isBrandNew ? (
               <>
                 <div className="mt-2 text-lg font-bold text-amber-300">Brand-New</div>
-                <div className="mt-0.5 text-xs text-[#85A2C0]">Never seen on-chain (0 txs)</div>
+                <div className="mt-0.5 text-xs text-[#85A2C0]">Never used on-chain (0 txs)</div>
               </>
             ) : onChain.txCount > (onChain.chain === 'ETH' ? 50 : 25) ? (
               <>
-                <div className="mt-2 text-lg font-bold text-emerald-300">Established</div>
+                <div className="mt-2 text-lg font-bold text-emerald-300">Old / Established</div>
                 <div className="mt-0.5 text-xs text-[#C7DDF4]">
                   {onChain.txCount.toLocaleString()}+ txs · Last {fmtTimeAgo(onChain.lastSeenUnix)}
                 </div>
@@ -301,8 +301,8 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
               </>
             ) : (
               <>
-                <div className="mt-2 text-lg font-bold text-white">{fmtAge(onChain.firstSeenUnix)}</div>
-                <div className="mt-0.5 text-xs text-[#C7DDF4]">First seen: {fmtDate(onChain.firstSeenUnix)}</div>
+                <div className="mt-2 text-lg font-bold text-white">{fmtDate(onChain.firstSeenUnix)}</div>
+                <div className="mt-0.5 text-xs text-[#C7DDF4]">~{fmtAge(onChain.firstSeenUnix)} (first used)</div>
                 <div className="mt-1 text-[11px] text-[#7F9BB8]">
                   {fmtLifespan(onChain.firstSeenUnix, onChain.lastSeenUnix) ?? `Last active ${fmtTimeAgo(onChain.lastSeenUnix)}`}
                 </div>
