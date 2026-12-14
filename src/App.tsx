@@ -4,7 +4,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Globe,
   Link2,
   Loader2,
   ScanSearch,
@@ -280,9 +279,9 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* HIBP 2.0 Minimal Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[#1D314A]/80 bg-[#0B131E]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+      {/* Minimal Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#1D314A]/60 bg-[#0B131E]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={() => {
@@ -300,24 +299,6 @@ export function App() {
               am i being pwned?
             </span>
           </button>
-
-          <div className="flex items-center gap-5 text-xs font-medium text-[#9BB4CE]">
-            <button
-              type="button"
-              onClick={() => switchTab('playbook')}
-              className="hidden transition hover:text-white sm:inline-block"
-            >
-              Scam Playbook
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowVerifyModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#243B57] bg-[#111D2E] px-3 py-1.5 text-xs font-semibold text-[#D6E6F7] transition hover:border-[#3A9BDC] hover:text-white"
-            >
-              <Globe className="h-3.5 w-3.5 text-[#52B2F2]" />
-              Verify Domain
-            </button>
-          </div>
         </div>
       </header>
 
@@ -765,7 +746,17 @@ export function App() {
             <span className="font-mono font-bold text-[#52B2F2]">*_*</span>
             <span className="font-bold italic text-[#C7DDF4]">am i being pwned?</span>
           </div>
-          <div>Open-source · Browser-only · Never connect a wallet or share a 2FA code.</div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span>Browser-only · Zero login · Zero tracking</span>
+            <span className="text-[#263F5E]">·</span>
+            <button
+              type="button"
+              onClick={() => setShowVerifyModal(true)}
+              className="text-[#7FA6CC] underline-offset-2 transition hover:text-white hover:underline"
+            >
+              Verify a domain
+            </button>
+          </div>
         </div>
       </footer>
 
