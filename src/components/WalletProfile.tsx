@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Clock,
   Coins,
   Copy,
   ExternalLink,
@@ -12,7 +13,6 @@ import {
   Info,
   Layers,
   OctagonAlert,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
@@ -60,6 +60,30 @@ function fmtTimeAgo(unix?: number): string {
   const days = Math.floor(hr / 24);
   if (days < 365) return `${days}d ago`;
   return `${(days / 365).toFixed(1)}y ago`;
+}
+
+function fmtAge(unix?: number): string {
+  if (!unix) return '0 days';
+  const sec = Math.max(0, Math.floor(Date.now() / 1000) - unix);
+  const hr = Math.floor(sec / 3600);
+  if (hr < 24) return `${Math.max(1, hr)}h old`;
+  const days = Math.floor(hr / 24);
+  if (days < 30) return `${days} day${days === 1 ? '' : 's'} old`;
+  if (days < 365) return `${Math.floor(days / 30)} mo old`;
+  return `${(days / 365).toFixed(1)} yrs old`;
+}
+
+function fmtLifespan(firstUnix?: number, lastUnix?: number): string | null {
+  if (!firstUnix || !lastUnix || lastUnix < firstUnix) return null;
+  const sec = lastUnix - firstUnix;
+  if (sec < 60) return '< 1 min active span';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} min active span`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return `${hr}h active span`;
+  const days = Math.floor(hr / 24);
+  if (days < 365) return `${days}d active span`;
+  return `${(days / 365).toFixed(1)}y active span`;
 }
 
 function shortHash(hash?: string, head = 8, tail = 6): string {
@@ -254,38 +278,33 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
             </div>
           </div>
 
-          {/* Volume / Flow */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-              <span>{onChain.chain === 'ETH' ? 'Activity Window' : 'Lifetime Flow'}</span>
-              <RefreshCw className="h-4 w-4 text-emerald-400" />
+          {/* Wallet Age & First Seen */}
+          <div className="rounded-2xl border border-[#1D314A] bg-[#0F1B2B]/85 p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-[#85A2C0]">
+              <span>Wallet Age</span>
+              <Clock className="h-4 w-4 text-[#52B2F2]" />
             </div>
-            {onChain.chain === 'ETH' ? (
+            {onChain.isBrandNew ? (
               <>
-                <div className="mt-2 text-sm font-semibold text-white">
-                  First: {fmtDate(onChain.firstSeenUnix)}
+                <div className="mt-2 text-lg font-bold text-amber-300">Brand-New</div>
+                <div className="mt-0.5 text-xs text-[#85A2C0]">Never seen on-chain (0 txs)</div>
+              </>
+            ) : onChain.txCount > (onChain.chain === 'ETH' ? 50 : 25) ? (
+              <>
+                <div className="mt-2 text-lg font-bold text-emerald-300">Established</div>
+                <div className="mt-0.5 text-xs text-[#C7DDF4]">
+                  {onChain.txCount.toLocaleString()}+ txs · Last {fmtTimeAgo(onChain.lastSeenUnix)}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-300">
-                  Last: {fmtDate(onChain.lastSeenUnix)}
+                <div className="mt-1 text-[11px] text-[#7F9BB8]">
+                  Recent window: {fmtDate(onChain.firstSeenUnix)} – {fmtDate(onChain.lastSeenUnix)}
                 </div>
-                {onChain.gasUsedTotal && (
-                  <div className="mt-1 text-[11px] text-slate-500">
-                    Gas used: {Number(onChain.gasUsedTotal).toLocaleString()}
-                  </div>
-                )}
               </>
             ) : (
               <>
-                <div className="mt-2 font-mono text-xs text-emerald-300">
-                  In: {fmtNative(onChain.totalReceivedNative ?? 0, onChain.nativeSymbol)}
-                  {onChain.totalReceivedUsd ? ` (${fmtUsd(onChain.totalReceivedUsd)})` : ''}
-                </div>
-                <div className="mt-0.5 font-mono text-xs text-rose-300">
-                  Out: {fmtNative(onChain.totalSentNative ?? 0, onChain.nativeSymbol)}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">
-                  {sweepPct !== null ? `${sweepPct}% forwarded out` : 'No flow yet'}
-                  {onChain.firstSeenUnix ? ` · Sample: ${fmtDate(onChain.firstSeenUnix)}` : ''}
+                <div className="mt-2 text-lg font-bold text-white">{fmtAge(onChain.firstSeenUnix)}</div>
+                <div className="mt-0.5 text-xs text-[#C7DDF4]">First seen: {fmtDate(onChain.firstSeenUnix)}</div>
+                <div className="mt-1 text-[11px] text-[#7F9BB8]">
+                  {fmtLifespan(onChain.firstSeenUnix, onChain.lastSeenUnix) ?? `Last active ${fmtTimeAgo(onChain.lastSeenUnix)}`}
                 </div>
               </>
             )}
@@ -481,19 +500,46 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
         </section>
       )}
 
-      {/* Technical Metadata & Scam Check CTA */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 text-xs">
+      {/* Technical Metadata & Telemetry */}
+      <section className="rounded-2xl border border-[#1D314A] bg-[#0F1B2B]/80 p-4 text-xs">
+        <div className="mb-2.5 text-[11px] font-bold tracking-wider text-[#85A2C0] uppercase">
+          Address Telemetry &amp; Flow
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
-            <span className="text-slate-500">Format note: </span>
-            <span className="text-slate-300">{detected.formatNote}</span>
+            <span className="text-[#7F9BB8]">Format note: </span>
+            <span className="text-[#DDEAF7]">{detected.formatNote}</span>
           </div>
           <div>
-            <span className="text-slate-500">Sanctions / Scam Lists: </span>
-            <span className={threatMatch ? 'font-semibold text-red-300' : 'text-slate-300'}>
+            <span className="text-[#7F9BB8]">Sanctions / Scam Lists: </span>
+            <span className={threatMatch ? 'font-semibold text-red-300' : 'text-[#DDEAF7]'}>
               {threatMatch ? `Flagged (${threatMatch.source})` : 'No public blacklist hit'}
             </span>
           </div>
+          {onChain.status === 'ok' && onChain.chain !== 'ETH' && (
+            <>
+              <div>
+                <span className="text-[#7F9BB8]">Total Received: </span>
+                <span className="font-mono text-emerald-300">
+                  {fmtNative(onChain.totalReceivedNative ?? 0, onChain.nativeSymbol)}
+                  {onChain.totalReceivedUsd ? ` (${fmtUsd(onChain.totalReceivedUsd)})` : ''}
+                </span>
+              </div>
+              <div>
+                <span className="text-[#7F9BB8]">Total Sent: </span>
+                <span className="font-mono text-rose-300">
+                  {fmtNative(onChain.totalSentNative ?? 0, onChain.nativeSymbol)}
+                  {sweepPct !== null ? ` (${sweepPct}% forwarded out)` : ''}
+                </span>
+              </div>
+            </>
+          )}
+          {onChain.status === 'ok' && onChain.chain === 'ETH' && onChain.gasUsedTotal && (
+            <div>
+              <span className="text-[#7F9BB8]">Total Gas Used: </span>
+              <span className="font-mono text-[#DDEAF7]">{Number(onChain.gasUsedTotal).toLocaleString()}</span>
+            </div>
+          )}
           {detected.checksumWarning && (
             <div className="sm:col-span-2 text-amber-300">
               <Info className="mr-1 inline h-3.5 w-3.5" />
@@ -502,8 +548,8 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
           )}
           {onChain.creatorAddress && (
             <div className="sm:col-span-2">
-              <span className="text-slate-500">Contract Creator: </span>
-              <span className="font-mono text-slate-300">{onChain.creatorAddress}</span>
+              <span className="text-[#7F9BB8]">Contract Creator: </span>
+              <span className="font-mono text-[#DDEAF7]">{onChain.creatorAddress}</span>
             </div>
           )}
         </div>

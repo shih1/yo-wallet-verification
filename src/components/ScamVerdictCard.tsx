@@ -183,8 +183,20 @@ export function ScamVerdictCard({ result, onViewFullData }: Props) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-xs opacity-90">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-md bg-black/25 px-2 py-0.5 font-mono">{result.detected.chain}</span>
+          {result.detected.isLegacyFormat && (
+            <span className="rounded-md bg-black/25 px-2 py-0.5">Legacy format</span>
+          )}
           {result.onChain.status === 'ok' && (
             <>
+              <span className="rounded-md bg-black/25 px-2 py-0.5">
+                {result.onChain.isBrandNew
+                  ? 'Brand-new (0 txs)'
+                  : result.onChain.txCount > (result.onChain.chain === 'ETH' ? 50 : 25)
+                    ? 'Established wallet'
+                    : result.onChain.firstSeenUnix
+                      ? `First seen ${Math.max(1, Math.floor((Date.now() / 1000 - result.onChain.firstSeenUnix) / 86400))}d ago`
+                      : 'Active wallet'}
+              </span>
               <span className="rounded-md bg-black/25 px-2 py-0.5">
                 {result.onChain.txCount.toLocaleString()} txs
               </span>
