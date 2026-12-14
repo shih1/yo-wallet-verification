@@ -1,0 +1,66 @@
+[
+  {
+    "address": "0x8589427373D6D84E98730D7795D8f6f8731FDA16",
+    "chain": "ETH",
+    "name": "Tornado Cash Router (OFAC Sanctioned)",
+    "category": "ofac_sanctioned",
+    "source": "US Treasury OFAC SDN List",
+    "details": "Sanctioned crypto mixer contract on the US Treasury OFAC SDN list."
+  },
+  {
+    "address": "0x722122dF12D4e14e13Ac3b6895a86e84145b6967",
+    "chain": "ETH",
+    "name": "Tornado Cash Proxy (OFAC Sanctioned)",
+    "category": "ofac_sanctioned",
+    "source": "US Treasury OFAC SDN List",
+    "details": "Sanctioned Tornado Cash proxy contract on the US Treasury OFAC SDN list."
+  },
+  {
+    "address": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+    "chain": "ETH",
+    "name": "Lazarus Group — Ronin Bridge Exploiter (OFAC Sanctioned)",
+    "category": "ofac_sanctioned",
+    "source": "US Treasury OFAC SDN List",
+    "details": "Sanctioned wallet linked to the Lazarus Group / Ronin Bridge heist."
+  },
+  {
+    "address": "0x59ABf3837Fa962d6853b4Cc0a19513AA031fd32b",
+    "chain": "ETH",
+    "name": "FTX Accounts Drainer (Known Exploit)",
+    "category": "known_exploit",
+    "source": "Public Incident Intelligence / Etherscan",
+    "details": "Address publicly tagged as the FTX accounts drainer."
+  },
+  {
+    "address": "0x000000000000000000000000000000000000dEaD",
+    "chain": "ETH",
+    "name": "Burn Address (Funds Permanently Destroyed)",
+    "category": "known_phishing",
+    "source": "Ethereum Standard Burn Address",
+    "details": "Any tokens or ETH sent to this address are permanently unrecoverable."
+  },
+  {
+    "address": "12QtD5BFwRsdNsAZY76UVE1xyCGNTojH9h",
+    "chain": "BTC",
+    "name": "OFAC Sanctioned Bitcoin Address (Lazarus / Cyber)",
+    "category": "ofac_sanctioned",
+    "source": "US Treasury OFAC SDN List",
+    "details": "Bitcoin address listed on the public US Treasury OFAC SDN sanctions list."
+  },
+  {
+    "address": "3Cbq7aT1tY8kMxWLbitaG7yT6bPbKChq64",
+    "chain": "BTC",
+    "name": "OFAC Sanctioned Bitcoin Address (Ransomware/Cyber)",
+    "category": "ofac_sanctioned",
+    "source": "US Treasury OFAC SDN List",
+    "details": "Bitcoin address listed on the public US Treasury OFAC SDN sanctions list."
+  },
+  {
+    "address": "149w62rYafentryExamplePlaceholderCheck",
+    "chain": "BTC",
+    "name": "Placeholder",
+    "category": "known_phishing",
+    "source": "Internal",
+    "details": "Unused"
+  }
+]

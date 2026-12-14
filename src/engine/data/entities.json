@@ -1,0 +1,292 @@
+[
+  {
+    "address": "0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 10 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet used to process customer withdrawals and sweeps. Note: Coinbase never asks customers to send funds directly to its hot wallet to 'protect' them."
+  },
+  {
+    "address": "0x71660c4005BA85c37ccec55d0C4493E66Fe775d3",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 1 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0x503828976D22510aad0201ac7EC88293211D23Da",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 2 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0xddfabcdc4d8ffc6d5beaf154f18b778f892a0740",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 3 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0x3cd751e6b0078be393132286c442345e5dc49699",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 4 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0xb5d85cbf7cb3ee0d56b3bb207d5fc4b82f43f511",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 5 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0xeb2629a2734e272bcc07bda959863f316f4bd4cf",
+    "chain": "ETH",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase 6 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Blockscout Public Labels",
+    "explanation": "Publicly verified Coinbase Ethereum hot wallet."
+  },
+  {
+    "address": "0x28C6c06298d514Db089934071355E5743bf21d60",
+    "chain": "ETH",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance 14 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Binance Proof of Reserves",
+    "explanation": "Publicly verified Binance Ethereum hot wallet."
+  },
+  {
+    "address": "0x21a31Ee1afC51d94C2eFcCAa2092aD1028285549",
+    "chain": "ETH",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance 15 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Binance Proof of Reserves",
+    "explanation": "Publicly verified Binance Ethereum hot wallet."
+  },
+  {
+    "address": "0x2910543Af39abA0Cd09dBb2D50200b3E800A63D2",
+    "chain": "ETH",
+    "entity": "Kraken",
+    "entitySlug": "kraken",
+    "label": "Kraken 1 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Kraken Public Labels",
+    "explanation": "Publicly verified Kraken Ethereum hot wallet."
+  },
+  {
+    "address": "0x267be1C1D684F78cb4F6a176C4911b741E4Ffdc0",
+    "chain": "ETH",
+    "entity": "Kraken",
+    "entitySlug": "kraken",
+    "label": "Kraken 4 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan / Kraken Public Labels",
+    "explanation": "Publicly verified Kraken Ethereum hot wallet."
+  },
+  {
+    "address": "0xd24400ae8BfEBb18cA49Be86258a3C749cf46853",
+    "chain": "ETH",
+    "entity": "Gemini",
+    "entitySlug": "gemini",
+    "label": "Gemini 1 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan Public Labels",
+    "explanation": "Publicly verified Gemini Ethereum hot wallet."
+  },
+  {
+    "address": "0x5f65f7b609678448494De4C87521CdF6cEf1e932",
+    "chain": "ETH",
+    "entity": "Gemini",
+    "entitySlug": "gemini",
+    "label": "Gemini 4 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan Public Labels",
+    "explanation": "Publicly verified Gemini Ethereum hot wallet."
+  },
+  {
+    "address": "0xF16E9B0D03470827A95CDfd0Cb8a8A3b46969B91",
+    "chain": "ETH",
+    "entity": "KuCoin",
+    "entitySlug": "kucoin",
+    "label": "KuCoin 6 (Hot Wallet)",
+    "category": "exchange_hot_wallet",
+    "source": "Etherscan Public Labels",
+    "explanation": "Publicly verified KuCoin Ethereum hot wallet."
+  },
+  {
+    "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "chain": "ETH",
+    "entity": "Circle (USDC)",
+    "entitySlug": "usdc",
+    "label": "USD Coin (USDC) Token Contract",
+    "category": "stablecoin_contract",
+    "source": "Circle Official Contract",
+    "explanation": "Official USDC smart contract on Ethereum. Never send tokens directly to a token contract address — they can be permanently lost."
+  },
+  {
+    "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "chain": "ETH",
+    "entity": "Tether (USDT)",
+    "entitySlug": "usdt",
+    "label": "Tether USD (USDT) Token Contract",
+    "category": "stablecoin_contract",
+    "source": "Tether Official Contract",
+    "explanation": "Official USDT smart contract on Ethereum. Never send funds directly to a token contract address."
+  },
+  {
+    "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+    "chain": "ETH",
+    "entity": "Uniswap",
+    "entitySlug": "uniswap",
+    "label": "Uniswap V3 SwapRouter02",
+    "category": "defi_protocol",
+    "source": "Uniswap Official Docs",
+    "explanation": "Official Uniswap decentralized exchange router smart contract."
+  },
+  {
+    "address": "0x974CaA59e49682CdA0AD2bbe82983419A2ECC400",
+    "chain": "ETH",
+    "entity": "Stake.com",
+    "entitySlug": "stake",
+    "label": "Stake.com Hot Wallet",
+    "category": "gambling",
+    "source": "Etherscan Public Labels",
+    "explanation": "Publicly labeled Stake.com crypto casino hot wallet."
+  },
+  {
+    "address": "34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo",
+    "chain": "BTC",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Cold Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "Binance Proof of Reserves / BitInfoCharts",
+    "explanation": "Publicly disclosed Binance Bitcoin cold reserve wallet."
+  },
+  {
+    "address": "bc1qm34lsc65zpw79lxes69zkqmk6ee3ewf0j77s3h",
+    "chain": "BTC",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Hot Wallet",
+    "category": "exchange_hot_wallet",
+    "source": "Binance Proof of Reserves / BitInfoCharts",
+    "explanation": "Publicly disclosed Binance Bitcoin hot wallet."
+  },
+  {
+    "address": "3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6",
+    "chain": "BTC",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Cold Wallet 2",
+    "category": "exchange_cold_wallet",
+    "source": "Binance Proof of Reserves",
+    "explanation": "Publicly disclosed Binance Bitcoin reserve wallet."
+  },
+  {
+    "address": "bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97",
+    "chain": "BTC",
+    "entity": "Bitfinex",
+    "entitySlug": "bitfinex",
+    "label": "Bitfinex Cold Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "Bitfinex Public Proof of Reserves",
+    "explanation": "Publicly disclosed Bitfinex Bitcoin cold reserve wallet."
+  },
+  {
+    "address": "bc1ql49ydapnjafl5t2cp9zqpjwe6pdgmxy98859v2",
+    "chain": "BTC",
+    "entity": "Robinhood",
+    "entitySlug": "robinhood",
+    "label": "Robinhood Cold Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "Arkham / Public Reserve Tracking",
+    "explanation": "Publicly tracked Robinhood Bitcoin cold reserve wallet."
+  },
+  {
+    "address": "3Kzh9qAqVWQhEsfQz7zEQL1EuSx5tyNLNS",
+    "chain": "BTC",
+    "entity": "OKX",
+    "entitySlug": "okx",
+    "label": "OKX Cold Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "OKX Proof of Reserves",
+    "explanation": "Publicly disclosed OKX Bitcoin reserve wallet."
+  },
+  {
+    "address": "bc1q7cyrfmck2ffu2ud3rn5l5a8yv6f0chkp0zpemf",
+    "chain": "BTC",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase Hot Wallet (SegWit)",
+    "category": "exchange_hot_wallet",
+    "source": "Public Exchange Wallet Clustering",
+    "explanation": "Publicly known Coinbase Bitcoin hot wallet. Note: Coinbase never asks customers to withdraw BTC to a hot wallet or external 'Vault' address."
+  },
+  {
+    "address": "3FupZp77ySr7jwoLYEJ9mwzJpvoNBXsBnE",
+    "chain": "BTC",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase Cold/Custody Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "Public Exchange Wallet Tracking",
+    "explanation": "Publicly tracked Coinbase Bitcoin wallet."
+  },
+  {
+    "address": "bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4",
+    "chain": "BTC",
+    "entity": "Tether",
+    "entitySlug": "tether",
+    "label": "Tether Bitcoin Treasury",
+    "category": "exchange_cold_wallet",
+    "source": "Public Reserve Tracking",
+    "explanation": "Publicly tracked Tether Bitcoin treasury reserve wallet."
+  },
+  {
+    "address": "M8T1B2Z97gVdvmfkQcAtYbEepune1tzGua",
+    "chain": "LTC",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Litecoin Cold Wallet",
+    "category": "exchange_cold_wallet",
+    "source": "BitInfoCharts / Public Reserve Tracking",
+    "explanation": "Publicly tracked Binance Litecoin cold wallet."
+  },
+  {
+    "address": "ltc1q226a99f838f9f320s290k35n5906x99t9v6466",
+    "chain": "LTC",
+    "entity": "Kraken",
+    "entitySlug": "kraken",
+    "label": "Kraken Litecoin Wallet",
+    "category": "exchange_hot_wallet",
+    "source": "Public Exchange Tracking",
+    "explanation": "Publicly tracked Kraken Litecoin wallet."
+  }
+]
