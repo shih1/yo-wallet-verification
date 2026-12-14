@@ -565,21 +565,6 @@ export function App() {
                               className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
                             />
                           </div>
-                          <div className="sm:col-span-2">
-                            <label className="mb-1 block text-[11px] text-[#85A2C0]">
-                              Compare to a saved address (catches fake lookalikes)
-                            </label>
-                            <input
-                              type="text"
-                              value={kwargs.compareTo ?? ''}
-                              onChange={(e) => {
-                                setContextPinned(true);
-                                setKwargs((prev) => ({ ...prev, compareTo: e.target.value }));
-                              }}
-                              placeholder="Optional address you meant to send to"
-                              className="w-full rounded-lg border border-[#223854] bg-[#0B1421] px-3 py-1.5 font-mono text-xs text-white placeholder-[#5C7794] focus:border-[#52B2F2] focus:outline-none"
-                            />
-                          </div>
                         </div>
                       </div>
                     </div>
