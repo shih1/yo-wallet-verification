@@ -15,11 +15,10 @@ export interface QAResponse {
 }
 
 export const QUICK_QUESTIONS: Array<{ id: string; label: string }> = [
-  { id: 'is_coinbase', label: 'Is this a real Coinbase wallet or Vault?' },
-  { id: 'is_burner', label: 'Does this look like a throwaway / burner wallet?' },
-  { id: 'email_words', label: 'They read back 3 words I emailed to Coinbase — are they legit?' },
-  { id: 'why_zero_reports', label: 'If it has 0 scam reports, does that mean it is safe?' },
-  { id: 'what_to_do', label: 'What should I do right now before sending?' },
+  { id: 'who_owns', label: 'Who owns this wallet?' },
+  { id: 'is_burner', label: 'Does this look like a throwaway wallet?' },
+  { id: 'why_zero_reports', label: 'No scam reports — does that mean it is safe?' },
+  { id: 'what_to_do', label: 'What should I check before sending?' },
 ];
 
 export function buildGroundedContext(result: CheckResult): string {
@@ -71,6 +70,19 @@ export function buildGroundedContext(result: CheckResult): string {
 export function answerDeterministically(result: CheckResult, question: string): string {
   const q = question.toLowerCase();
   const isCoinbase = result.entityMatch?.entitySlug === 'coinbase';
+
+  if (q.includes('who owns') || q.includes('whose') || q.includes('owner')) {
+    if (result.entityMatch) {
+      return `Publicly verified as ${result.entityMatch.entity} (${result.entityMatch.label}) via ${result.entityMatch.source}.`;
+    }
+    if (result.liveEntityTag) {
+      return `Publicly labeled on ${result.onChain.explorerName} as "${result.liveEntityTag}".`;
+    }
+    if (result.threatMatch) {
+      return `Flagged on ${result.threatMatch.source} as: ${result.threatMatch.name}. Do not send funds here.`;
+    }
+    return 'Unknown owner — there is no public record linking this address to any exchange, company, or person. Only send if you personally verified the recipient.';
+  }
 
   if (q.includes('3 words') || q.includes('three words') || q.includes('read back') || q.includes('email')) {
     return (
