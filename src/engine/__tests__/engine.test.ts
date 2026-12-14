@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerDeterministically } from '../ai/explainer';
+import { classifyInput, runTextScamCheck } from '../checkUniversal';
+import { matchScamPlaybook } from '../data/scams';
 import { detectAddress, detectAddressPoisoning } from '../detect';
 import { DEFAULT_KWARGS } from '../index';
 import { lookupKnownEntity } from '../registry/entities';
@@ -177,5 +179,24 @@ describe('normalizeDomain', () => {
     expect(normalizeDomain('https://Coinbase.com/foo')).toBe('coinbase.com');
     expect(normalizeDomain('example.org')).toBe('example.org');
     expect(normalizeDomain('not a domain')).toBeNull();
+  });
+});
+
+describe('universal scam & input classifier', () => {
+  it('classifies wallets, domains, emails, and plain text accurately', () => {
+    expect(classifyInput('0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43').kind).toBe('wallet');
+    expect(classifyInput('Send BTC to 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa now').kind).toBe('wallet');
+    expect(classifyInput('usps-track-redelivery.top').kind).toBe('domain');
+    expect(classifyInput('security@coinbase-vault.com').domainInfo?.email).toBe('security@coinbase-vault.com');
+    expect(classifyInput('Chase called asking for my 6-digit code').kind).toBe('text');
+  });
+
+  it('matches non-crypto scam scripts in the playbook', () => {
+    expect(matchScamPlaybook('Chase fraud dept asked for my 6-digit 2FA code')[0]?.id).toBe('bank-fraud-2fa-theft');
+    expect(matchScamPlaybook('Buyer said pay $300 to upgrade Zelle to a business account')[0]?.id).toBe(
+      'zelle-business-upgrade',
+    );
+    expect(matchScamPlaybook('USPS package held due to incomplete address')[0]?.id).toBe('usps-toll-smishing');
+    expect(runTextScamCheck('Geek Squad renewal rep asked me to install AnyDesk').verdict).toBe('LIKELY_SCAM');
   });
 });
