@@ -327,16 +327,20 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
               <div className="text-xs text-[#85A2C0]">
                 {onChain.chain === 'ETH'
                   ? `${(onChain.tokenTransferCount ?? 0).toLocaleString()} token transfers`
-                  : `${onChain.utxoCount ?? 0} unspent UTXO${onChain.utxoCount === 1 ? '' : 's'}`}
+                  : onChain.utxoCount !== undefined
+                    ? `${onChain.utxoCount} unspent UTXO${onChain.utxoCount === 1 ? '' : 's'}`
+                    : onChain.chain === 'SOL'
+                      ? 'recent signatures'
+                      : 'on-chain activity'}
               </div>
             </div>
 
-            {onChain.chain !== 'ETH' ? (
+            {onChain.totalReceivedNative !== undefined ? (
               <>
                 <div>
                   <div className="text-[11px] text-[#7F9BB8]">Total Received</div>
                   <div className="mt-1 font-mono text-sm font-bold text-emerald-300">
-                    {fmtNative(onChain.totalReceivedNative ?? 0, onChain.nativeSymbol)}
+                    {fmtNative(onChain.totalReceivedNative, onChain.nativeSymbol)}
                   </div>
                   <div className="text-xs text-[#85A2C0]">{fmtUsd(onChain.totalReceivedUsd) ?? ''}</div>
                 </div>
@@ -358,15 +362,25 @@ export function WalletProfile({ result, onSwitchToScam }: Props) {
                   <div className="mt-1 font-mono text-base font-bold text-white">
                     {onChain.tokenHoldings?.length ?? 0}
                   </div>
-                  <div className="text-xs text-[#85A2C0]">ERC-20 tokens</div>
+                  <div className="text-xs text-[#85A2C0]">
+                    {onChain.chain === 'TRX' ? 'TRC-20 tokens' : onChain.chain === 'ETH' ? 'ERC-20 tokens' : 'Tracked tokens'}
+                  </div>
                 </div>
 
                 <div>
-                  <div className="text-[11px] text-[#7F9BB8]">Gas Used</div>
-                  <div className="mt-1 font-mono text-sm font-bold text-white">
-                    {onChain.gasUsedTotal ? Number(onChain.gasUsedTotal).toLocaleString() : '—'}
+                  <div className="text-[11px] text-[#7F9BB8]">
+                    {onChain.chain === 'ETH' ? 'Gas Used' : 'Last Active'}
                   </div>
-                  <div className="text-xs text-[#85A2C0]">{onChain.isContract ? 'Smart Contract' : 'EOA'}</div>
+                  <div className="mt-1 font-mono text-sm font-bold text-white">
+                    {onChain.chain === 'ETH'
+                      ? onChain.gasUsedTotal
+                        ? Number(onChain.gasUsedTotal).toLocaleString()
+                        : '—'
+                      : fmtTimeAgo(onChain.lastSeenUnix)}
+                  </div>
+                  <div className="text-xs text-[#85A2C0]">
+                    {onChain.isContract ? 'Smart Contract' : detected.formatLabel}
+                  </div>
                 </div>
               </>
             )}

@@ -288,5 +288,65 @@
     "category": "exchange_hot_wallet",
     "source": "Public Exchange Tracking",
     "explanation": "Publicly tracked Kraken Litecoin wallet."
+  },
+  {
+    "address": "H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS",
+    "chain": "SOL",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase Hot Wallet (Solana)",
+    "category": "exchange_hot_wallet",
+    "source": "Solscan / Public Exchange Labels",
+    "explanation": "Publicly verified Coinbase Solana hot wallet. Coinbase never asks customers to withdraw SOL here to protect funds."
+  },
+  {
+    "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+    "chain": "SOL",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Hot Wallet 2 (Solana)",
+    "category": "exchange_hot_wallet",
+    "source": "Solscan / Binance Proof of Reserves",
+    "explanation": "Publicly disclosed Binance Solana hot wallet."
+  },
+  {
+    "address": "TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL",
+    "chain": "TRX",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Cold Wallet (Tron)",
+    "category": "exchange_cold_wallet",
+    "source": "Tronscan / Binance Proof of Reserves",
+    "explanation": "Publicly disclosed Binance Tron reserve wallet."
+  },
+  {
+    "address": "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh",
+    "chain": "XRP",
+    "entity": "Binance",
+    "entitySlug": "binance",
+    "label": "Binance Hot Wallet (XRP)",
+    "category": "exchange_hot_wallet",
+    "source": "XRPScan / Public Exchange Labels",
+    "explanation": "Publicly verified Binance XRP wallet (requires a Destination Tag for deposits)."
+  },
+  {
+    "address": "rw2ciyaNshpHe7bCHo4bRWq6pqqynnWKQg",
+    "chain": "XRP",
+    "entity": "Coinbase",
+    "entitySlug": "coinbase",
+    "label": "Coinbase Hot Wallet (XRP)",
+    "category": "exchange_hot_wallet",
+    "source": "XRPScan / Public Exchange Labels",
+    "explanation": "Publicly verified Coinbase XRP wallet (requires a Destination Tag for deposits)."
+  },
+  {
+    "address": "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L",
+    "chain": "DOGE",
+    "entity": "Robinhood",
+    "entitySlug": "robinhood",
+    "label": "Robinhood Cold Wallet (Dogecoin)",
+    "category": "exchange_cold_wallet",
+    "source": "Public Reserve Tracking / Dogechain",
+    "explanation": "Publicly tracked Robinhood Dogecoin cold reserve wallet."
   }
 ]

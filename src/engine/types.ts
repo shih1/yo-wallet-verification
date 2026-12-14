@@ -1,4 +1,4 @@
-export type Chain = 'BTC' | 'ETH' | 'LTC';
+export type Chain = 'BTC' | 'ETH' | 'SOL' | 'TRX' | 'XRP' | 'LTC' | 'DOGE';
 
 export type AddressFormat =
   | 'BTC_P2PKH_LEGACY'
@@ -6,9 +6,13 @@ export type AddressFormat =
   | 'BTC_BECH32_SEGWIT'
   | 'BTC_BECH32M_TAPROOT'
   | 'ETH_EVM'
+  | 'SOL_BASE58'
+  | 'TRX_BASE58'
+  | 'XRP_CLASSIC'
   | 'LTC_LEGACY'
   | 'LTC_P2SH'
-  | 'LTC_BECH32_SEGWIT';
+  | 'LTC_BECH32_SEGWIT'
+  | 'DOGE_BASE58';
 
 export interface DetectedAddress {
   raw: string;

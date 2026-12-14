@@ -134,7 +134,7 @@ export function classifyInput(raw: string): {
 
   // Embedded wallet inside a longer sentence
   const walletRegex =
-    /\b(bc1[a-z0-9]{25,62}|ltc1[a-z0-9]{25,62}|0x[a-fA-F0-9]{40}|[13LM][a-km-zA-HJ-NP-Z1-9]{25,34})\b/;
+    /\b(bc1[a-z0-9]{25,62}|ltc1[a-z0-9]{25,62}|0x[a-fA-F0-9]{40}|T[1-9A-HJ-NP-Za-km-z]{33}|r[1-9A-HJ-NP-Za-km-z]{24,34}|D[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}|[13LM][a-km-zA-HJ-NP-Z1-9]{25,34}|[1-9A-HJ-NP-Za-km-z]{43,44})\b/;
   const embedded = trimmed.match(walletRegex);
   if (embedded && detectAddress(embedded[1])) {
     return { kind: 'wallet', walletAddress: embedded[1] };

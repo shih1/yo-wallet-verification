@@ -40,10 +40,14 @@ describe('detectAddress', () => {
     ).toBe('BTC_BECH32M_TAPROOT');
   });
 
-  it('detects ETH and LTC formats', () => {
+  it('detects ETH, LTC, SOL, TRX, XRP, and DOGE formats', () => {
     expect(detectAddress('0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43')?.chain).toBe('ETH');
     expect(detectAddress('M8T1B2Z97gVdvmfkQcAtYbEepune1tzGua')?.chain).toBe('LTC');
     expect(detectAddress('ltc1q226a99f838f9f320s290k35n5906x99t9v6466')?.chain).toBe('LTC');
+    expect(detectAddress('H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS')?.chain).toBe('SOL');
+    expect(detectAddress('TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL')?.chain).toBe('TRX');
+    expect(detectAddress('rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh')?.chain).toBe('XRP');
+    expect(detectAddress('DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L')?.chain).toBe('DOGE');
   });
 
   it('rejects invalid addresses', () => {
@@ -236,13 +240,17 @@ describe('universal scam & input classifier', () => {
     }
   });
 
-  it('verifies known good public exchange wallets across ETH, BTC, and LTC', () => {
+  it('verifies known good public exchange wallets across all 7 chains', () => {
     const goodWallets = [
       { addr: '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43', entity: 'Coinbase' },
       { addr: 'bc1q7cyrfmck2ffu2ud3rn5l5a8yv6f0chkp0zpemf', entity: 'Coinbase' },
       { addr: '34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo', entity: 'Binance' },
       { addr: '0x2910543Af39abA0Cd09dBb2D50200b3E800A63D2', entity: 'Kraken' },
       { addr: 'M8T1B2Z97gVdvmfkQcAtYbEepune1tzGua', entity: 'Binance' },
+      { addr: 'H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS', entity: 'Coinbase' },
+      { addr: 'TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL', entity: 'Binance' },
+      { addr: 'rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh', entity: 'Binance' },
+      { addr: 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L', entity: 'Robinhood' },
     ];
 
     for (const { addr, entity } of goodWallets) {

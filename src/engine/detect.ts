@@ -10,6 +10,10 @@ const ETH_ADDR = /^0x[0-9a-fA-F]{40}$/;
 const LTC_LEGACY = /^L[1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const LTC_P2SH = /^M[1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const LTC_BECH32 = /^ltc1[ac-hj-np-z02-9]{39,59}$/i;
+const TRX_BASE58 = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+const XRP_CLASSIC = /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/;
+const DOGE_BASE58 = /^D[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}$/;
+const SOL_BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export function detectAddress(input: string): DetectedAddress | null {
   const trimmed = input.trim();
@@ -117,6 +121,60 @@ export function detectAddress(input: string): DetectedAddress | null {
       formatLabel: 'Litecoin (L...)',
       formatNote: 'Older Litecoin address style.',
       isLegacyFormat: true,
+    };
+  }
+
+  if (TRX_BASE58.test(trimmed)) {
+    return {
+      raw: trimmed,
+      normalized: trimmed,
+      chain: 'TRX',
+      format: 'TRX_BASE58',
+      formatLabel: 'Tron (T...)',
+      formatNote: 'Tron mainnet address (TRX & TRC-20 USDT).',
+      isLegacyFormat: false,
+    };
+  }
+
+  if (XRP_CLASSIC.test(trimmed)) {
+    return {
+      raw: trimmed,
+      normalized: trimmed,
+      chain: 'XRP',
+      format: 'XRP_CLASSIC',
+      formatLabel: 'XRP Ledger (r...)',
+      formatNote: 'XRP classic address. Note: exchange deposits usually require a Destination Tag.',
+      isLegacyFormat: false,
+    };
+  }
+
+  if (DOGE_BASE58.test(trimmed)) {
+    return {
+      raw: trimmed,
+      normalized: trimmed,
+      chain: 'DOGE',
+      format: 'DOGE_BASE58',
+      formatLabel: 'Dogecoin (D...)',
+      formatNote: 'Dogecoin mainnet address.',
+      isLegacyFormat: false,
+    };
+  }
+
+  if (
+    SOL_BASE58.test(trimmed) &&
+    trimmed.length >= 32 &&
+    /[0-9]/.test(trimmed) &&
+    /[A-Z]/.test(trimmed) &&
+    /[a-z]/.test(trimmed)
+  ) {
+    return {
+      raw: trimmed,
+      normalized: trimmed,
+      chain: 'SOL',
+      format: 'SOL_BASE58',
+      formatLabel: 'Solana (Base58)',
+      formatNote: 'Solana mainnet address (SOL & SPL tokens).',
+      isLegacyFormat: false,
     };
   }
 

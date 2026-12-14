@@ -19,7 +19,7 @@ export async function runWalletCheck(
   if (!detected) {
     return {
       error:
-        'Unrecognized wallet address format. Supported chains: Bitcoin (1..., 3..., bc1q..., bc1p...), Ethereum/EVM (0x...), and Litecoin (L..., M..., ltc1...).',
+        'Unrecognized wallet address format. Supported chains: BTC, ETH/EVM, SOL, TRX, XRP, LTC, and DOGE.',
     };
   }
 

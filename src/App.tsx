@@ -66,9 +66,10 @@ const CHANNEL_OPTIONS: Array<{ value: ContactChannel; label: string }> = [
 ];
 
 const VERIFY_DEMOS: Array<{ label: string; address: string }> = [
-  { label: 'Coinbase 10 (ETH)', address: '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43' },
-  { label: 'Satoshi Genesis (BTC)', address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa' },
-  { label: 'Tornado Cash (OFAC)', address: '0x8589427373D6D84E98730D7795D8f6f8731FDA16' },
+  { label: 'Coinbase (ETH)', address: '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43' },
+  { label: 'Coinbase (SOL)', address: 'H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS' },
+  { label: 'Binance (XRP)', address: 'rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh' },
+  { label: 'Satoshi (BTC)', address: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa' },
 ];
 
 const SCAM_DEMOS: Array<{
@@ -315,7 +316,7 @@ export function App() {
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#95AFC9] sm:text-base">
             {activeTab === 'verify'
-              ? 'Inspect live public balance, tokens, labels, counterparties, and recent transactions for BTC, ETH, and LTC.'
+              ? 'Inspect live public balance, age, tokens, labels, and recent transactions across BTC, ETH, SOL, TRX, XRP, LTC, and DOGE.'
               : activeTab === 'playbook'
                 ? 'Comprehensive plain-English log of active scams — crypto, banks, texts, tech support, and AI.'
                 : 'Check if a wallet, suspicious link, email, or caller script is trying to pwn you right now.'}
@@ -402,7 +403,7 @@ export function App() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={
                     activeTab === 'verify'
-                      ? 'wallet address (1..., bc1q..., 0x..., M..., ltc1...)'
+                      ? 'wallet address (BTC, ETH, SOL, TRX, XRP, LTC, DOGE)'
                       : 'wallet address, link, email, or what they told you'
                   }
                   spellCheck={false}
@@ -667,7 +668,7 @@ export function App() {
               <>
                 <section className="mx-auto mt-14 grid max-w-3xl grid-cols-3 divide-x divide-[#1E334D] rounded-2xl border border-[#1D314A] bg-[#0F1B2B]/70 py-5 text-center">
                   <div className="px-2">
-                    <div className="text-2xl font-extrabold text-white sm:text-3xl">3</div>
+                    <div className="text-2xl font-extrabold text-white sm:text-3xl">7</div>
                     <div className="mt-0.5 text-[11px] font-medium text-[#85A2C0] sm:text-xs">
                       Live Blockchains
                     </div>
