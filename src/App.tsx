@@ -436,19 +436,18 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setContextPinned((v) => !v)}
-                      className="inline-flex items-center gap-1.5 font-medium text-[#8DBCE6] transition hover:text-white"
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                        showContext
+                          ? 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
+                          : 'border-[#223955] bg-[#101C2E] text-[#9EB7D1] hover:border-[#52B2F2]/70 hover:text-white'
+                      }`}
                     >
+                      <span>Add details</span>
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-300 ${
                           showContext ? 'rotate-180 text-[#52B2F2]' : ''
                         }`}
                       />
-                      <span>
-                        Add context{' '}
-                        <span className="text-[#6884A3]">
-                          (hover to open · who asked, why, phone/Meet, compare address)
-                        </span>
-                      </span>
                     </button>
 
                     {hasAnyResult && (
