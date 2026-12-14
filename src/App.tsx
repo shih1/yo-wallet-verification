@@ -8,6 +8,7 @@ import {
   Loader2,
   ScanSearch,
   ShieldAlert,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { AskPanel } from './components/AskPanel';
 import { ScamPlaybookView } from './components/ScamPlaybookView';
@@ -432,19 +433,27 @@ export function App() {
                     }
                   }}
                 >
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#7F9BB8]">
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 text-xs">
                     <button
                       type="button"
                       onClick={() => setContextPinned((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      className={`group inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur transition-all duration-200 ${
                         showContext
-                          ? 'border-[#52B2F2] bg-[#3A9BDC]/20 text-white'
-                          : 'border-[#223955] bg-[#101C2E] text-[#9EB7D1] hover:border-[#52B2F2]/70 hover:text-white'
+                          ? 'border-[#52B2F2]/80 bg-[#3A9BDC]/20 text-white shadow-[0_0_16px_rgba(58,155,220,0.22)]'
+                          : 'border-[#203550] bg-[#0F1B2B]/80 text-[#9EB7D1] hover:border-[#52B2F2]/60 hover:bg-[#132236] hover:text-white'
                       }`}
                     >
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-[#52B2F2]" />
                       <span>Add details</span>
+                      {(kwargs.claimed !== 'any' ||
+                        kwargs.reason !== 'unspecified' ||
+                        kwargs.contactChannel !== 'unspecified' ||
+                        Boolean(kwargs.amountUsd) ||
+                        Boolean(kwargs.compareTo?.trim())) && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#52B2F2]" />
+                      )}
                       <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                        className={`h-3.5 w-3.5 text-[#6E8DAC] transition-transform duration-300 group-hover:text-[#52B2F2] ${
                           showContext ? 'rotate-180 text-[#52B2F2]' : ''
                         }`}
                       />
@@ -454,10 +463,10 @@ export function App() {
                       <button
                         type="button"
                         onClick={handleCopyShareLink}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#223955] bg-[#101C2E] px-2.5 py-1 text-xs text-[#C7DDF4] transition hover:border-[#3A9BDC] hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#203550] bg-[#0F1B2B]/80 px-3.5 py-1.5 text-xs font-medium text-[#C7DDF4] transition hover:border-[#52B2F2]/60 hover:text-white"
                       >
                         {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Link2 className="h-3.5 w-3.5" />}
-                        {copiedLink ? 'Link copied' : 'Copy share link'}
+                        {copiedLink ? 'Link copied' : 'Share'}
                       </button>
                     )}
                   </div>
