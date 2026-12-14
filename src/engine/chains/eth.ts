@@ -1,40 +1,79 @@
 import { lookupKnownEntity } from '../registry/entities';
-import type { CounterpartyHit, OnChainFacts } from '../types';
+import type { CounterpartyHit, OnChainFacts, RecentTx, TokenHolding } from '../types';
 
 interface BlockscoutAddress {
   hash?: string;
   coin_balance?: string | null;
+  exchange_rate?: string | null;
   is_contract?: boolean;
   is_verified?: boolean;
   name?: string | null;
   ens_domain_name?: string | null;
+  creator_address_hash?: string | null;
+  creation_transaction_hash?: string | null;
   public_tags?: Array<{ display_name?: string; name?: string }>;
 }
 
 interface BlockscoutCounters {
   transactions_count?: string;
   token_transfers_count?: string;
+  gas_usage_count?: string;
 }
 
 interface BlockscoutTxList {
   items?: Array<{
+    hash?: string;
     timestamp?: string;
-    from?: { hash?: string };
-    to?: { hash?: string };
+    value?: string;
+    fee?: { value?: string };
+    method?: string | null;
+    status?: string;
+    from?: { hash?: string; name?: string | null; ens_domain_name?: string | null };
+    to?: { hash?: string; name?: string | null; ens_domain_name?: string | null };
+  }>;
+}
+
+interface BlockscoutTokensResponse {
+  items?: Array<{
+    value?: string;
+    token?: {
+      address?: string;
+      address_hash?: string;
+      symbol?: string | null;
+      name?: string | null;
+      decimals?: string | null;
+      exchange_rate?: string | null;
+    };
   }>;
 }
 
 const API_BASE = 'https://eth.blockscout.com/api/v2';
+
+function formatTokenBalance(rawValue: string, decimals: number): { num: number; formatted: string } {
+  try {
+    const val = BigInt(rawValue);
+    const d = Math.min(Math.max(decimals, 0), 36);
+    const num = Number(val) / Math.pow(10, d);
+    if (!Number.isFinite(num)) return { num: 0, formatted: '0' };
+    if (num >= 1_000_000) return { num, formatted: `${(num / 1_000_000).toFixed(2)}M` };
+    if (num >= 1_000) return { num, formatted: num.toLocaleString('en-US', { maximumFractionDigits: 2 }) };
+    if (num >= 1) return { num, formatted: num.toLocaleString('en-US', { maximumFractionDigits: 4 }) };
+    return { num, formatted: num.toPrecision(4) };
+  } catch {
+    return { num: 0, formatted: '0' };
+  }
+}
 
 export async function fetchEthFacts(address: string): Promise<OnChainFacts> {
   const explorerUrl = `https://eth.blockscout.com/address/${address}`;
   const nowIso = new Date().toISOString();
 
   try {
-    const [addrRes, countersRes, txsRes] = await Promise.all([
+    const [addrRes, countersRes, txsRes, tokensRes] = await Promise.all([
       fetch(`${API_BASE}/addresses/${encodeURIComponent(address)}`),
       fetch(`${API_BASE}/addresses/${encodeURIComponent(address)}/counters`).catch(() => null),
       fetch(`${API_BASE}/addresses/${encodeURIComponent(address)}/transactions`).catch(() => null),
+      fetch(`${API_BASE}/addresses/${encodeURIComponent(address)}/tokens?type=ERC-20`).catch(() => null),
     ]);
 
     if (!addrRes.ok) {
@@ -46,9 +85,15 @@ export async function fetchEthFacts(address: string): Promise<OnChainFacts> {
       countersRes && countersRes.ok ? ((await countersRes.json()) as BlockscoutCounters) : {};
     const txList: BlockscoutTxList =
       txsRes && txsRes.ok ? ((await txsRes.json()) as BlockscoutTxList) : { items: [] };
+    const tokensData: BlockscoutTokensResponse =
+      tokensRes && tokensRes.ok ? ((await tokensRes.json()) as BlockscoutTokensResponse) : { items: [] };
 
     const weiStr = addrData.coin_balance ?? '0';
     const balanceNative = Number(BigInt(weiStr)) / 1e18;
+    const usdPriceRaw = addrData.exchange_rate ? Number(addrData.exchange_rate) : undefined;
+    const usdPrice = usdPriceRaw && Number.isFinite(usdPriceRaw) && usdPriceRaw > 0 ? usdPriceRaw : undefined;
+    const balanceUsd = usdPrice ? balanceNative * usdPrice : undefined;
+
     const txCount = Number.parseInt(counters.transactions_count ?? '0', 10) || 0;
     const tokenTransfers = Number.parseInt(counters.token_transfers_count ?? '0', 10) || 0;
     const totalActivity = txCount + tokenTransfers;
@@ -92,9 +137,29 @@ export async function fetchEthFacts(address: string): Promise<OnChainFacts> {
       burnerScore += 40;
     }
 
-    // 1-hop counterparty scan
+    // Parse ERC-20 token holdings
+    const tokenHoldings: TokenHolding[] = (tokensData.items ?? [])
+      .filter((item) => item.value && item.value !== '0' && item.token?.symbol)
+      .map((item) => {
+        const decimals = Number.parseInt(item.token?.decimals ?? '18', 10) || 18;
+        const { num, formatted } = formatTokenBalance(item.value ?? '0', decimals);
+        const rate = item.token?.exchange_rate ? Number(item.token.exchange_rate) : undefined;
+        const usdValue = rate && Number.isFinite(rate) && rate > 0 ? num * rate : undefined;
+        return {
+          symbol: item.token?.symbol ?? 'TOKEN',
+          name: item.token?.name ?? item.token?.symbol ?? 'Unknown Token',
+          balanceFormatted: formatted,
+          usdValue,
+          contractAddress: item.token?.address_hash ?? item.token?.address ?? '',
+        };
+      })
+      .sort((a, b) => (b.usdValue ?? -1) - (a.usdValue ?? -1))
+      .slice(0, 12);
+
+    // 1-hop counterparty scan + recent transactions
     const cpMap = new Map<string, CounterpartyHit>();
     const normTarget = address.toLowerCase();
+    const recentTxs: RecentTx[] = [];
 
     for (const item of items.slice(0, 25)) {
       const from = item.from?.hash;
@@ -115,6 +180,37 @@ export async function fetchEthFacts(address: string): Promise<OnChainFacts> {
           else if (existing.direction === 'in') existing.direction = 'both';
         }
       }
+
+      if (recentTxs.length < 15 && item.hash) {
+        const isFrom = from?.toLowerCase() === normTarget;
+        const isTo = to?.toLowerCase() === normTarget;
+        const direction: 'in' | 'out' | 'self' = isFrom && isTo ? 'self' : isFrom ? 'out' : 'in';
+        const cpAddr = direction === 'out' ? to : from;
+        const cpObj = direction === 'out' ? item.to : item.from;
+        const cpEntity = cpAddr ? lookupKnownEntity('ETH', cpAddr) : null;
+        const counterpartyLabel = cpEntity
+          ? `${cpEntity.entity} (${cpEntity.label})`
+          : cpObj?.ens_domain_name || cpObj?.name || undefined;
+
+        const valNative = item.value ? Number(BigInt(item.value)) / 1e18 : 0;
+        const feeNative = item.fee?.value ? Number(BigInt(item.fee.value)) / 1e18 : undefined;
+        const ts = item.timestamp ? Math.floor(Date.parse(item.timestamp) / 1000) : undefined;
+
+        recentTxs.push({
+          hash: item.hash,
+          explorerUrl: `https://eth.blockscout.com/tx/${item.hash}`,
+          timestampUnix: ts && ts > 0 ? ts : undefined,
+          confirmed: true,
+          direction,
+          amountNative: valNative,
+          symbol: 'ETH',
+          feeNative,
+          counterparty: cpAddr,
+          counterpartyLabel,
+          method: item.method || undefined,
+          status: item.status === 'error' ? 'error' : 'ok',
+        });
+      }
     }
 
     return {
@@ -123,8 +219,16 @@ export async function fetchEthFacts(address: string): Promise<OnChainFacts> {
       explorerUrl,
       explorerName: 'Blockscout (Ethereum)',
       txCount,
+      tokenTransferCount: tokenTransfers,
+      gasUsedTotal: counters.gas_usage_count,
+      creatorAddress: addrData.creator_address_hash ?? undefined,
+      creationTxHash: addrData.creation_transaction_hash ?? undefined,
+      tokenHoldings,
+      recentTxs,
       balanceNative,
       nativeSymbol: 'ETH',
+      usdPrice,
+      balanceUsd,
       firstSeenUnix,
       lastSeenUnix,
       isBrandNew,

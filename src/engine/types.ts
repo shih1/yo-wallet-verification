@@ -92,6 +92,29 @@ export interface CounterpartyHit {
   entity: KnownEntity;
 }
 
+export interface RecentTx {
+  hash: string;
+  explorerUrl: string;
+  timestampUnix?: number;
+  confirmed: boolean;
+  direction: 'in' | 'out' | 'self';
+  amountNative: number;
+  symbol: string;
+  feeNative?: number;
+  counterparty?: string;
+  counterpartyLabel?: string;
+  method?: string;
+  status?: 'ok' | 'error';
+}
+
+export interface TokenHolding {
+  symbol: string;
+  name: string;
+  balanceFormatted: string;
+  usdValue?: number;
+  contractAddress: string;
+}
+
 export interface OnChainFacts {
   chain: Chain;
   status: 'ok' | 'partial' | 'error';
@@ -101,10 +124,23 @@ export interface OnChainFacts {
   txCount: number;
   fundedCount?: number;
   spentCount?: number;
+  utxoCount?: number;
+  mempoolTxCount?: number;
+  mempoolBalanceNative?: number;
   balanceNative: number;
   nativeSymbol: string;
+  usdPrice?: number;
+  balanceUsd?: number;
   totalReceivedNative?: number;
   totalSentNative?: number;
+  totalReceivedUsd?: number;
+  totalSentUsd?: number;
+  tokenTransferCount?: number;
+  gasUsedTotal?: string;
+  creatorAddress?: string;
+  creationTxHash?: string;
+  tokenHoldings?: TokenHolding[];
+  recentTxs?: RecentTx[];
   firstSeenUnix?: number;
   lastSeenUnix?: number;
   isBrandNew: boolean;
