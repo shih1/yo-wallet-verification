@@ -6,6 +6,32 @@ interface Props {
   onViewFullData: () => void;
 }
 
+function walletAgeReason(result: CheckResult): string | null {
+  if (result.onChain.status !== 'ok') return null;
+  if (result.onChain.isBrandNew) {
+    return 'Brand-new empty wallet (0 past transactions).';
+  }
+  const sampleCap = result.onChain.chain === 'ETH' ? 50 : 25;
+  if (result.onChain.txCount > sampleCap) {
+    return `Established wallet (${result.onChain.txCount.toLocaleString()} past transactions).`;
+  }
+  if (result.onChain.firstSeenUnix) {
+    const days = Math.max(0, Math.floor((Date.now() / 1000 - result.onChain.firstSeenUnix) / 86400));
+    const dateStr = new Date(result.onChain.firstSeenUnix * 1000).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const ageLabel =
+      days === 0 ? 'today' : days < 30 ? `${days} day${days === 1 ? '' : 's'} old` : days < 365 ? `${Math.floor(days / 30)} mo old` : `${(days / 365).toFixed(1)} yrs old`;
+    const drained = result.onChain.balanceNative < 0.0001 && result.onChain.txCount <= 10;
+    return drained
+      ? `Throwaway burner wallet: ${ageLabel} (first seen ${dateStr}), drained to 0.`
+      : `Wallet age: ${ageLabel} (first seen ${dateStr}, ${result.onChain.txCount} tx${result.onChain.txCount === 1 ? '' : 's'}).`;
+  }
+  return null;
+}
+
 function shortReasons(result: CheckResult): string[] {
   const out: string[] = [];
 
@@ -45,6 +71,8 @@ function shortReasons(result: CheckResult): string[] {
     out.push('This is a token contract, not a wallet — sending here burns your money.');
   }
 
+  const ageNote = walletAgeReason(result);
+
   // Fallback to concise facts if no scam triggers fired
   if (out.length === 0) {
     if (result.entityMatch) {
@@ -59,18 +87,14 @@ function shortReasons(result: CheckResult): string[] {
       );
     }
 
-    if (result.onChain.status === 'ok') {
-      if (result.onChain.isBrandNew) {
-        out.push('Brand-new empty wallet (0 past transactions).');
-      } else {
-        out.push(
-          `${result.onChain.txCount.toLocaleString()} past transactions · holds ${result.onChain.balanceNative.toFixed(4)} ${result.onChain.nativeSymbol}.`,
-        );
-      }
-      if (result.onChain.burnerScore >= 50 && !result.onChain.isBrandNew) {
-        out.push('Acts like a throwaway burner wallet (money comes in and leaves immediately).');
-      }
+    if (ageNote) {
+      out.push(ageNote);
     }
+    if (result.detected.isLegacyFormat) {
+      out.push('Uses an older legacy address format (modern exchanges usually use newer formats).');
+    }
+  } else if (ageNote && out.length < 4) {
+    out.push(ageNote);
   }
 
   return Array.from(new Set(out)).slice(0, 4);
