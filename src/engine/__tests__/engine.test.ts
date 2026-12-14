@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answerDeterministically } from '../ai/explainer';
-import { classifyInput, runTextScamCheck } from '../checkUniversal';
-import { matchScamPlaybook } from '../data/scams';
+import { classifyInput, runDomainCheck, runTextScamCheck } from '../checkUniversal';
+import { matchScamPlaybook, SCAM_PLAYBOOK } from '../data/scams';
 import { detectAddress, detectAddressPoisoning } from '../detect';
 import { DEFAULT_KWARGS } from '../index';
 import { lookupKnownEntity } from '../registry/entities';
@@ -183,6 +183,10 @@ describe('normalizeDomain', () => {
 });
 
 describe('universal scam & input classifier', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('classifies wallets, domains, emails, and plain text accurately', () => {
     expect(classifyInput('0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43').kind).toBe('wallet');
     expect(classifyInput('Send BTC to 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa now').kind).toBe('wallet');
@@ -191,12 +195,107 @@ describe('universal scam & input classifier', () => {
     expect(classifyInput('Chase called asking for my 6-digit code').kind).toBe('text');
   });
 
-  it('matches non-crypto scam scripts in the playbook', () => {
-    expect(matchScamPlaybook('Chase fraud dept asked for my 6-digit 2FA code')[0]?.id).toBe('bank-fraud-2fa-theft');
-    expect(matchScamPlaybook('Buyer said pay $300 to upgrade Zelle to a business account')[0]?.id).toBe(
-      'zelle-business-upgrade',
-    );
-    expect(matchScamPlaybook('USPS package held due to incomplete address')[0]?.id).toBe('usps-toll-smishing');
-    expect(runTextScamCheck('Geek Squad renewal rep asked me to install AnyDesk').verdict).toBe('LIKELY_SCAM');
+  it('matches every scam playbook entry against its own example text', () => {
+    for (const entry of SCAM_PLAYBOOK) {
+      const hits = matchScamPlaybook(entry.exampleText);
+      expect(hits.map((h) => h.id), `Expected "${entry.id}" to match its exampleText`).toContain(entry.id);
+      expect(runTextScamCheck(entry.exampleText).verdict).toBe('LIKELY_SCAM');
+    }
+  });
+
+  it('returns UNKNOWN_CAUTION (never a false green) on unrecognized text', () => {
+    const res = runTextScamCheck('Hey want to grab lunch tomorrow at noon?');
+    expect(res.verdict).toBe('UNKNOWN_CAUTION');
+    expect(res.matchedPlaybooks).toHaveLength(0);
+  });
+
+  it('flags known bad wallets (OFAC, exploits, burn address, token contracts) as DO_NOT_SEND', () => {
+    const badWallets = [
+      '0x8589427373D6D84E98730D7795D8f6f8731FDA16', // Tornado Cash Router
+      '0x098B716B8Aaf21512996dC57EB0615e2383E2f96', // Lazarus / Ronin
+      '0x59ABf3837Fa962d6853b4Cc0a19513AA031fd32b', // FTX Drainer
+      '0x000000000000000000000000000000000000dEaD', // ETH Burn
+      '12QtD5BFwRsdNsAZY76UVE1xyCGNTojH9h', // OFAC BTC
+      '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', // USDC Token Contract
+    ];
+
+    for (const addr of badWallets) {
+      const detected = detectAddress(addr)!;
+      expect(detected).not.toBeNull();
+      const entityMatch = lookupKnownEntity(detected.chain, addr);
+      const threatMatch = lookupThreat(detected.chain, addr);
+      const res = buildVerdict({
+        detected,
+        kwargs: DEFAULT_KWARGS,
+        entityMatch,
+        threatMatch,
+        onChain: mockFacts({ chain: detected.chain, nativeSymbol: detected.chain }),
+        poisoning: { checked: false, isSuspiciousLookalike: false, isExactMatch: false },
+      });
+      expect(res.verdict).toBe('DO_NOT_SEND');
+    }
+  });
+
+  it('verifies known good public exchange wallets across ETH, BTC, and LTC', () => {
+    const goodWallets = [
+      { addr: '0xA9D1e08C7793af67e9d92fe308d5697FB81d3E43', entity: 'Coinbase' },
+      { addr: 'bc1q7cyrfmck2ffu2ud3rn5l5a8yv6f0chkp0zpemf', entity: 'Coinbase' },
+      { addr: '34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo', entity: 'Binance' },
+      { addr: '0x2910543Af39abA0Cd09dBb2D50200b3E800A63D2', entity: 'Kraken' },
+      { addr: 'M8T1B2Z97gVdvmfkQcAtYbEepune1tzGua', entity: 'Binance' },
+    ];
+
+    for (const { addr, entity } of goodWallets) {
+      const detected = detectAddress(addr)!;
+      const entityMatch = lookupKnownEntity(detected.chain, addr);
+      expect(entityMatch?.entity).toBe(entity);
+      const res = buildVerdict({
+        detected,
+        kwargs: DEFAULT_KWARGS,
+        entityMatch,
+        threatMatch: null,
+        onChain: mockFacts({
+          chain: detected.chain,
+          nativeSymbol: detected.chain,
+          isBrandNew: false,
+          txCount: 10000,
+          burnerSignals: [],
+          burnerScore: 0,
+        }),
+        poisoning: { checked: false, isSuspiciousLookalike: false, isExactMatch: false },
+      });
+      expect(res.verdict).toBe('VERIFIED_ENTITY');
+    }
+  });
+
+  it('detects fake impersonation domains, brand-new domains, and official domains via runDomainCheck', async () => {
+    const twoDaysAgo = new Date(Date.now() - 2 * 86400 * 1000).toISOString();
+    const tenYearsAgo = new Date(Date.now() - 3650 * 86400 * 1000).toISOString();
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('coinbase.com')) {
+        return new Response(
+          JSON.stringify({ events: [{ eventAction: 'registration', eventDate: tenYearsAgo }] }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({ events: [{ eventAction: 'registration', eventDate: twoDaysAgo }] }),
+        { status: 200 },
+      );
+    });
+
+    const fakeUsps = await runDomainCheck('usps-track-redelivery.top', 'usps-track-redelivery.top');
+    expect(fakeUsps.verdict).toBe('DO_NOT_TRUST');
+    expect(fakeUsps.impersonatedBrand).toBe('USPS');
+
+    const fakeCoinbase = await runDomainCheck('security@coinbase-vault.com', 'coinbase-vault.com', 'security@coinbase-vault.com');
+    expect(fakeCoinbase.verdict).toBe('DO_NOT_TRUST');
+    expect(fakeCoinbase.impersonatedBrand).toBe('Coinbase');
+
+    const realCoinbase = await runDomainCheck('coinbase.com', 'coinbase.com');
+    expect(realCoinbase.verdict).toBe('OFFICIAL_BRAND');
+    expect(realCoinbase.officialBrandMatch).toBe('Coinbase');
   });
 });

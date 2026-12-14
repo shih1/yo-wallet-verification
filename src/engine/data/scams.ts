@@ -221,8 +221,8 @@ export const SCAM_PLAYBOOK: ScamPlaybookEntry[] = [
     ],
     exampleText: 'Got a frantic call sounding like my son saying he crashed his car and needs $3,000 wired right now.',
     patterns: [
-      /\b(grandson|granddaughter|son|daughter|mom|dad|family).{0,50}(arrested|jail|bail|crash|accident|kidnap|wire|cash)\b/i,
-      /\b(voice\s*clone|ai\s*voice|sounded\s*like\s*my)\b/i,
+      /\b(grandson|granddaughter|son|daughter|mom|dad|family).{0,50}(arrested|jail|bail|crash(?:ed)?|accident|kidnap(?:ped)?|wir(?:e|ed)|cash)\b/i,
+      /\b(voice\s*clone|ai\s*voice|sound(?:ed|ing)\s*like\s*my)\b/i,
     ],
   },
 ];
