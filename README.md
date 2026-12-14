@@ -1,31 +1,38 @@
-# WalletCheck (`yo-wallet-verification`)
+# WalletCheck — *Am I Being Pwned?*
 
-**Is this wallet safe to send to?**
+> **Have I Been Pwned** is past tense. **Am I Being Pwned?** is present tense — right now, before you send money or hand over your account.
 
-A search-only, zero-login, Have-I-Been-Pwned–inspired wallet sanity checker for **Bitcoin (BTC)**, **Ethereum (ETH)**, and **Litecoin (LTC)**.
+**Live:** https://shih1.github.io/yo-wallet-verification/
+**Philosophy:** Read [ETHOS.md](./ETHOS.md)
 
-- **100% client-side & private:** Runs directly in your browser on GitHub Pages. No backend, no wallet-connect, no login, no logging of searched addresses.
-- **Facts first, plain English second:** Queries live public blockchains (`mempool.space`, `eth.blockscout.com`, `litecoinspace.org`), matches public exchange/service registries and OFAC/open threat lists, and detects burner/pass-through behavior.
-- **Scam-script breakers:** Pairs live on-chain facts with optional context (`claimed`, `reason`, `contactChannel`, `amountUsd`, `situation`, `compareTo`) to catch support/vault impersonation scams immediately—even on brand-new zero-day burner wallets.
-- **Grounded AI Q&A:** Strictly consumes verified facts + your situation (deterministic by default; optional session-only BYOK Gemini/OpenAI key, or plug in a custom model/proxy later).
-- **Open Domain Self-Verification:** Organizations and creators can verify their own official public wallets via `https://<domain>/.well-known/wallets.json`.
+## Two Modes
+
+1. **Wallet Verification** — Paste any **Bitcoin (BTC)**, **Ethereum (ETH)**, or **Litecoin (LTC)** address to pull live public facts directly in your browser: balance + USD value, transaction history, UTXO/flow stats, ERC-20 tokens, ENS/public tags, burner score, and 1-hop known counterparties.
+2. **Is this a scam?** — Paste the wallet plus who's asking and why. Get a 3-second plain-English verdict that catches impersonation scripts (fake "Coinbase Vaults," compromised-email readbacks, advance-fee traps, address-poisoning lookalikes) even on brand-new zero-day wallets.
+
+## Why It's Safe
+
+- **100% client-side:** Runs on GitHub Pages with zero backend, zero login, zero wallet-connect, and zero logging.
+- **Open registries & self-verification:** Uses live public explorers (`mempool.space`, `eth.blockscout.com`, `litecoinspace.org`), public exchange/OFAC lists, and open domain verification (`https://<domain>/.well-known/wallets.json`).
+- **Expanding beyond crypto:** Growing into a comprehensive, plain-English **Am I Being Pwned?** checker and open scam playbook covering domains, emails, bank/Zelle, tech support, gov/delivery, and AI voice scams.
 
 ## Shareable URL Parameters
 
-You can link directly to a pre-filled check:
+Link directly to a pre-filled check:
 
 ```
-https://shih1.github.io/yo-wallet-verification/?address=<addr>&claimed=coinbase&reason=support_vault&contactChannel=phone_call
+https://shih1.github.io/yo-wallet-verification/?tab=scam&address=<addr>&claimed=coinbase&reason=support_vault&contactChannel=phone_call
 ```
 
 Supported query parameters:
+- `tab` — `verify` (default) | `scam`
 - `address` — BTC, ETH, or LTC address
 - `claimed` — `any` | `coinbase` | `binance` | `kraken` | `gemini` | `support` | `irs_gov` | `friend`
 - `reason` — `unspecified` | `support_vault` | `self_transfer` | `payment` | `investing` | `recovery_fee`
 - `contactChannel` — `unspecified` | `phone_call` | `google_meet` | `sms_whatsapp` | `email` | `website` | `in_person`
 - `amountUsd` — Approximate transfer amount in USD
-- `situation` — Free-text description of what the caller/sender told you
-- `compareTo` — Optional previous address to detect clipboard/address-poisoning lookalikes
+- `situation` — What the caller/sender is telling you
+- `compareTo` — Optional previous address to detect lookalikes
 
 ## Local Development
 
